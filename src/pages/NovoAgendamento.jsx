@@ -4,7 +4,7 @@ import { CalendarPlus, AlertTriangle, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { criarAgendamento, obterOpcoesAgendamentos } from '../lib/agendamentos.js'
 
-const inicial = { nome: '', cpf: '', telefone: '', proposta: '', data: '', hora: '', observacoes: '' }
+const inicial = { nome: '', cpf: '', telefone: '', proposta: '', data: '', hora: '', observacoes: '', motivo: '' }
 const digitos = texto => texto.replace(/\D/g, '')
 const formatCpf = texto => digitos(texto).slice(0,11).replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1-$2')
 const formatTelefone = texto => {
@@ -44,6 +44,7 @@ export function NovoAgendamento() {
   const alterar = (campo, valor) => { setForm(f => ({ ...f, [campo]: valor })); setConfirmacao(null); setOperacaoId(crypto.randomUUID()); setErro('') }
   const enviar = async (avisos = {}) => {
     setErro('')
+    if (!form.motivo) return setErro('Selecione o motivo do agendamento.')
     if (!empresa) return setErro('Selecione uma empresa válida.')
     if (!form.nome.trim() || !validoCpf(form.cpf) || digitos(form.telefone).length < 10 || !form.proposta.trim()) return setErro('Confira nome, CPF válido, telefone e proposta.')
     if (!form.data || !horaValida) return setErro('Escolha data e horário válido de 15 em 15 minutos.')
@@ -68,6 +69,7 @@ export function NovoAgendamento() {
         <label>Número da proposta *<input required maxLength={80} value={form.proposta} onChange={e => alterar('proposta',e.target.value)} /></label>
         <label>Data do atendimento *<input required type="date" min={dataHoje()} value={form.data} onChange={e => alterar('data',e.target.value)} /></label>
         <label>Horário *<input required type="time" step="900" value={form.hora} onChange={e => alterar('hora',e.target.value)} /></label>
+        <fieldset className="full motivo-field"><legend>Motivo do agendamento *</legend><div className="motivo-options">{['Anuência', 'Desbloqueio', 'Anuência e desbloqueio'].map(motivo => <label key={motivo} className={form.motivo === motivo ? 'motivo-selected' : ''}><input type="radio" name="motivo" required value={motivo} checked={form.motivo === motivo} onChange={e => alterar('motivo', e.target.value)} disabled={salvando}/>{motivo}</label>)}</div></fieldset>
         <label className="full">Observações (opcionais)<textarea rows="4" maxLength={3000} value={form.observacoes} onChange={e => alterar('observacoes',e.target.value)}/></label>
       </div>
       {erro && <p role="alert" className="inline-error">{erro}</p>}

@@ -23,6 +23,7 @@ export function criarAgendamento(dados, avisos = {}) {
     p_proposta: dados.proposta,
     p_data: dados.data, // YYYY-MM-DD, fuso operacional America/Sao_Paulo
     p_hora: dados.hora, // HH:mm, minutos 00/15/30/45
+    p_motivo: dados.motivo,
     p_observacoes: dados.observacoes || null,
     p_confirmar_lotacao: Boolean(avisos.confirmarLotacao),
     p_contagem_confirmada: avisos.contagemConfirmada ?? null,
@@ -53,7 +54,7 @@ export function marcarNotificacaoLida(id) {
 export async function listarAgendamentos({ pagina = 1, empresaId, responsavelId, status, inicio, fim, hora, busca } = {}) {
   const page = Math.max(1, Number(pagina) || 1)
   let query = cliente().from('agendamentos')
-    .select('id,empresa_id,responsavel_usuario_id,cliente_nome,cliente_cpf,cliente_telefone,numero_proposta,data_atendimento,hora_atendimento,status,versao', { count: 'exact' })
+    .select('id,empresa_id,responsavel_usuario_id,cliente_nome,cliente_cpf,cliente_telefone,numero_proposta,data_atendimento,hora_atendimento,motivo,status,versao', { count: 'exact' })
     .order('data_atendimento', { ascending: true })
     .order('hora_atendimento', { ascending: true })
     .range((page - 1) * 25, page * 25 - 1)
